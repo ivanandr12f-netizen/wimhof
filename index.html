@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аудио цикл A→B</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        body:active {
+            transform: scale(0.98);
+            filter: brightness(1.1);
+        }
+        body::before {
+            content: '▶ тап для переключения';
+            position: absolute;
+            font-size: clamp(18px, 5vw, 32px);
+            color: rgba(255,255,255,0.8);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        body:active::before {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <audio id="audioA" preload="auto"></audio>
+    <audio id="audioB" preload="auto"></audio>
+    
+    <script>
+        const audioA = document.getElementById('audioA');
+        const audioB = document.getElementById('audioB');
+        
+        audioA.src = 'a.mp3';  // или a.wav
+        audioB.src = 'b.mp3';  // или b.wav
+        
+        let nextIsB = true;  // Следующий всегда B после A
+        
+        function stopAll() {
+            audioA.pause();
+            audioA.currentTime = 0;
+            audioB.pause();
+            audioB.currentTime = 0;
+        }
+        
+        function playAudio(audio) {
+            stopAll();
+            audio.play().catch(e => console.log('Play blocked:', e));
+        }
+        
+        // Конец A → всегда авто B
+        audioA.addEventListener('ended', () => {
+            playAudio(audioB);
+        });
+        
+        // Конец B → авто A (для полного цикла)
+        audioB.addEventListener('ended', () => {
+            playAudio(audioA);
+        });
+        
+        // Тап: переключить (A→B или B→A)
+        document.body.addEventListener('click', () => {
+            stopAll();
+            if (audioA.ended || !audioA.paused) {
+                playAudio(audioB);
+            } else {
+                playAudio(audioA);
+            }
+        });
+    </script>
+</body>
+</html>
